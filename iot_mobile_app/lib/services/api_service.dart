@@ -7,6 +7,7 @@ import 'auth_service.dart';
 
 class ApiService {
   final AuthService _authService = AuthService();
+
   // Aturan Jembatan Jaringan: 10.0.2.2 untuk Android Emulator, localhost untuk Flutter Web
   String get baseUrl {
     if (kIsWeb) {
@@ -16,6 +17,7 @@ class ApiService {
     }
   }
 
+  // Header standar + Authorization: Bearer <token> dari secure storage
   Future<Map<String, String>> _authHeaders() async {
     final token = await _authService.getToken();
     return {
@@ -31,6 +33,7 @@ class ApiService {
       headers: {'Content-Type': 'application/json'},
       body: json.encode({'username': username, 'password': password}),
     );
+
     if (response.statusCode == 201 || response.statusCode == 200) {
       final decoded = json.decode(response.body) as Map<String, dynamic>;
       final token = decoded['access_token'] as String;
@@ -42,12 +45,17 @@ class ApiService {
     }
   }
 
+  Future<bool> hasToken() async => (await _authService.getToken()) != null;
+
+  Future<void> logout() => _authService.logout();
+
   // Modul 6 & 7: Tarik data BFF Sensor Mobile (perhatikan prefix /sensor)
   Future<List<Map<String, dynamic>>> fetchMobileDashboard() async {
     final response = await http.get(
       Uri.parse('$baseUrl/sensor/mobile/dashboard'),
       headers: await _authHeaders(),
     );
+
     if (response.statusCode == 200) {
       final decoded = json.decode(response.body);
       if (decoded is List) return decoded.cast<Map<String, dynamic>>();
@@ -55,7 +63,9 @@ class ApiService {
       throw Exception('Format JSON BFF sensor tidak sesuai');
     } else if (response.statusCode == 401) {
       await _authService.logout();
-      throw Exception('401 Unauthorized: sesi berakhir, silakan login ulang.');
+      throw UnauthorizedException(
+        '401 Unauthorized: sesi berakhir, silakan login ulang.',
+      );
     } else {
       throw Exception('Gagal memuat data sensor: HTTP ${response.statusCode}');
     }
@@ -67,12 +77,15 @@ class ApiService {
       Uri.parse('$baseUrl/light-control/mobile'),
       headers: await _authHeaders(),
     );
+
     if (response.statusCode == 200) {
       final decoded = json.decode(response.body) as Map<String, dynamic>;
       return decoded['status'] == 'ON';
     } else if (response.statusCode == 401) {
       await _authService.logout();
-      throw Exception('401 Unauthorized saat membaca status lampu.');
+      throw UnauthorizedException(
+        '401 Unauthorized saat membaca status lampu.',
+      );
     } else {
       throw Exception('Gagal memuat status lampu: HTTP ${response.statusCode}');
     }
@@ -84,13 +97,25 @@ class ApiService {
       Uri.parse('$baseUrl/light-control/toggle'),
       headers: await _authHeaders(),
     );
+
     if (response.statusCode == 200 || response.statusCode == 201) {
       return json.decode(response.body) as Map<String, dynamic>;
     } else if (response.statusCode == 401) {
       await _authService.logout();
-      throw Exception('401 Unauthorized saat mengubah saklar lampu.');
+      throw UnauthorizedException(
+        '401 Unauthorized saat mengubah saklar lampu.',
+      );
     } else {
       throw Exception('Gagal toggle lampu: HTTP ${response.statusCode}');
     }
   }
+}
+
+// Penanda khusus agar UI bisa kembali ke layar login saat token ditolak
+class UnauthorizedException implements Exception {
+  final String message;
+  UnauthorizedException(this.message);
+
+  @override
+  String toString() => message;
 }

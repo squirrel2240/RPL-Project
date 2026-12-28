@@ -4,6 +4,7 @@ import api, { TOKEN_STORAGE_KEY, logoutUser } from './services/api';
 import StatusCard from './components/StatusCard';
 import LightControlCard from './components/LightControlCard';
 import LoginForm from './components/LoginForm';
+
 function App() {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [isAuthenticated, setIsAuthenticated] = useState(

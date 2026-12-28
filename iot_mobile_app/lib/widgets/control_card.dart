@@ -6,15 +6,18 @@ class ControlCard extends StatelessWidget {
   final bool isLightOn;
   final int brightness;
   final ValueChanged<bool> onChanged;
+
   const ControlCard({
     super.key,
     required this.isLightOn,
     required this.brightness,
     required this.onChanged,
   });
+
   @override
   Widget build(BuildContext context) {
     final Color accentColor = isLightOn ? AppColors.warning : Colors.grey;
+
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -47,7 +50,6 @@ class ControlCard extends StatelessWidget {
                     'SMART HOME CONTROLLER',
                     style: TextStyle(
                       fontSize: 10,
-
                       fontWeight: FontWeight.bold,
                       letterSpacing: 1.2,
                       color: Colors.black54,
@@ -56,7 +58,6 @@ class ControlCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     isLightOn ? 'Lampu: MENYALA' : 'Lampu: MATI',
-
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w900,
@@ -73,7 +74,7 @@ class ControlCard extends StatelessWidget {
           ),
           Switch(
             value: isLightOn,
-            activeColor: AppColors.warning,
+            activeThumbColor: AppColors.warning,
             onChanged: onChanged,
           ),
         ],

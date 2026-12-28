@@ -7,6 +7,7 @@ class StatusCard extends StatelessWidget {
   final double value;
   final String unit;
   final String status;
+
   const StatusCard({
     super.key,
     required this.label,
@@ -14,10 +15,12 @@ class StatusCard extends StatelessWidget {
     required this.unit,
     required this.status,
   });
+
   @override
   Widget build(BuildContext context) {
     Color statusColor;
     Color bgColor;
+
     switch (status) {
       case 'WARNING':
         statusColor = AppColors.warning;
@@ -31,6 +34,7 @@ class StatusCard extends StatelessWidget {
         statusColor = AppColors.primary;
         bgColor = const Color(0xFFEFF6FF);
     }
+
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -47,7 +51,7 @@ class StatusCard extends StatelessWidget {
               fontSize: 10,
               fontWeight: FontWeight.bold,
               letterSpacing: 1.2,
-              color: statusColor.withOpacity(0.8),
+              color: statusColor.withValues(alpha: 0.8),
             ),
           ),
           const SizedBox(height: 8),
@@ -57,9 +61,10 @@ class StatusCard extends StatelessWidget {
             children: [
               Text(
                 value.toString(),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 32,
                   fontWeight: FontWeight.w900,
+                  color: statusColor,
                 ),
               ),
               const SizedBox(width: 4),
@@ -77,9 +82,12 @@ class StatusCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                "INTEGRITY STATUS:",
-                style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
+              Text(
+                'INTEGRITY STATUS: $status',
+                style: const TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               Text(
                 status == 'OK' ? 'SYSTEM SECURE' : 'ACTION REQUIRED',

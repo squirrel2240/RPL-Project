@@ -1,22 +1,19 @@
-// lib/services/auth_service.dart
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+// Penyimpanan token JWT terenkripsi (Android Keystore / iOS Keychain)
 class AuthService {
-  // Inisialisasi penyimpanan aman
-  final _storage = const FlutterSecureStorage();
-  // Menyimpan Token setelah login berhasil
+  static const String _tokenKey = 'jwt_token';
+  final FlutterSecureStorage _storage = const FlutterSecureStorage();
 
   Future<void> saveToken(String token) async {
-    await _storage.write(key: 'jwt_token', value: token);
+    await _storage.write(key: _tokenKey, value: token);
   }
 
-  // Mengambil Token untuk disertakan dalam Header API
   Future<String?> getToken() async {
-    return await _storage.read(key: 'jwt_token');
+    return _storage.read(key: _tokenKey);
   }
 
-  // Menghapus Token saat Logout
   Future<void> logout() async {
-    await _storage.delete(key: 'jwt_token');
+    await _storage.delete(key: _tokenKey);
   }
 }

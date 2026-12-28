@@ -3,8 +3,8 @@ import { AuthGuard } from '@nestjs/passport';
 import { LightControlService } from '../application/light-control.service';
 
 @Controller('light-control')
-// [MODUL 7] Hapus tanda komentar di bawah ini setelah AuthModule selesai dibuat:
-// @UseGuards(AuthGuard('jwt'))
+@UseGuards(AuthGuard('jwt'))
+
 export class LightControlController {
   constructor(private readonly lightControlService: LightControlService) {}
   // Endpoint BFF Mobile (ringkas)
